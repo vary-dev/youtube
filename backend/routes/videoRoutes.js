@@ -5,6 +5,7 @@ const { uploadVideoWithThumbnail } = require('../middleware/upload');
 const {
   uploadVideo,
   getVideos,
+  getCategories,
   getVideoById,
   updateVideo,
   deleteVideo,
@@ -21,6 +22,7 @@ router.route('/')
 
 router.get('/trending', getTrending);
 router.get('/search', searchVideos);
+router.get('/categories', getCategories);
 
 router.route('/:id')
   .get(getVideoById)

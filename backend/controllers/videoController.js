@@ -2,7 +2,7 @@ const Video = require('../models/Video');
 const Channel = require('../models/Channel');
 const User = require('../models/User');
 const cloudinary = require('../config/cloudinary');
-const { FOLDERS } = require('../config/cloudinary');
+const { FOLDERS, uploadBuffer } = require('../config/cloudinary');
 const { default: mongoose } = require('mongoose');
 
 // @desc    Upload a video (or embed YouTube link)
@@ -10,6 +10,7 @@ const { default: mongoose } = require('mongoose');
 exports.uploadVideo = async (req, res, next) => {
   try {
     const { title, description, category, tags, sourceType, videoUrl } = req.body;
+    const videoType = req.body.videoType || 'video';
     const userId = req.user.id;
 
     // Find user's channel
@@ -37,7 +38,7 @@ exports.uploadVideo = async (req, res, next) => {
       }
 
       // Upload to Cloudinary
-      const result = await cloudinary.uploader.upload(videoFile.buffer, {
+      const result = await uploadBuffer(videoFile.buffer, {
         resource_type: 'video',
         folder: FOLDERS.VIDEOS,
         public_id: `${Date.now()}_${videoFile.originalname.replace(/\s/g, '_')}`,
@@ -62,7 +63,7 @@ exports.uploadVideo = async (req, res, next) => {
     // Handle optional thumbnail file upload
     if (req.files && req.files.thumbnail) {
       const thumbFile = req.files.thumbnail[0];
-      const thumbResult = await cloudinary.uploader.upload(thumbFile.buffer, {
+      const thumbResult = await uploadBuffer(thumbFile.buffer, {
         resource_type: 'image',
         folder: FOLDERS.THUMBNAILS,
         public_id: `${Date.now()}_${thumbFile.originalname.replace(/\s/g, '_')}`,
@@ -76,6 +77,7 @@ exports.uploadVideo = async (req, res, next) => {
       thumbnail: thumbnailUrl, // could be updated later
       videoUrl: finalVideoUrl,
       sourceType,
+      videoType,
       channel: user.channelId._id,
       uploader: userId,
       category: category || 'General',
@@ -104,6 +106,9 @@ exports.getVideos = async (req, res, next) => {
     const { category, search, channel, sort } = req.query;
 
     let filter = { isPublished: true };
+    filter.videoType = req.query.videoType === 'short'
+      ? 'short'
+      : { $in: ['video', null] };
     if (category) filter.category = category;
     if (channel) filter.channel = channel;
     if (search) {
@@ -169,12 +174,13 @@ exports.updateVideo = async (req, res, next) => {
       return res.status(403).json({ message: 'Not authorized' });
     }
 
-    const { title, description, category, tags, thumbnail } = req.body;
+    const { title, description, category, tags, thumbnail, videoType } = req.body;
     if (title) video.title = title;
     if (description) video.description = description;
     if (category) video.category = category;
     if (tags) video.tags = tags.split(',').map(t => t.trim());
     if (thumbnail) video.thumbnail = thumbnail; // if uploaded separately
+    if (videoType) video.videoType = videoType;
 
     await video.save();
     res.json(video);
@@ -221,7 +227,7 @@ exports.searchVideos = async (req, res, next) => {
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    let filter = { isPublished: true };
+    let filter = { isPublished: true, videoType: { $in: ['video', null] } };
     if (query) {
       filter.$text = { $search: query };
     }
@@ -254,7 +260,7 @@ exports.getTrending = async (req, res, next) => {
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
     const videos = await Video.aggregate([
-      { $match: { uploadDate: { $gte: sevenDaysAgo }, isPublished: true } },
+      { $match: { uploadDate: { $gte: sevenDaysAgo }, isPublished: true, videoType: { $in: ['video', null] } } },
       { $addFields: { score: { $add: ['$viewsCount', { $multiply: ['$likesCount', 2] }] } } },
       { $sort: { score: -1 } },
       { $limit: 10 },
@@ -280,6 +286,20 @@ exports.getTrending = async (req, res, next) => {
     ]);
 
     res.json(videos);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Get categories currently used by published regular videos
+// @route   GET /api/videos/categories
+exports.getCategories = async (req, res, next) => {
+  try {
+    const categories = await Video.distinct('category', {
+      isPublished: true,
+      videoType: { $in: ['video', null] },
+    });
+    res.json({ categories: categories.filter(Boolean).sort((a, b) => a.localeCompare(b)) });
   } catch (err) {
     next(err);
   }

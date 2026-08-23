@@ -1,7 +1,7 @@
 const Channel = require('../models/Channel');
 const User = require('../models/User');
 const cloudinary = require('../config/cloudinary');
-const { FOLDERS } = require('../config/cloudinary');
+const { FOLDERS, uploadBuffer } = require('../config/cloudinary');
 
 // @desc    Create a channel
 // @route   POST /api/channels
@@ -97,7 +97,7 @@ exports.uploadBanner = async (req, res, next) => {
     }
 
     // Upload to Cloudinary
-    const result = await cloudinary.uploader.upload(req.file.buffer, {
+    const result = await uploadBuffer(req.file.buffer, {
       resource_type: 'image',
       folder: FOLDERS.BANNERS,
       public_id: `${channel._id}_${Date.now()}`,

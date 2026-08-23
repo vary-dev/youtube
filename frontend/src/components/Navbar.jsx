@@ -1,17 +1,18 @@
 import { useState } from "react"
-import { User, MonitorPlay } from "lucide-react"
+import { User, MonitorPlay, Menu, Search, Moon, Sun } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
 import { useTheme } from "../context/ThemeContext"
 import { useAuth } from "../context/AuthContext"
 
-function Navbar() {
+function Navbar({ onMenuClick }) {
   const navigate = useNavigate()
-  const { darkMode, toggleTheme } = useTheme()
+  const { darkMode, mode, setThemeMode } = useTheme()
   const { user, isAuthenticated, logout } = useAuth()
 
   const [search, setSearch] = useState("")
   const [showMenu, setShowMenu] = useState(false)
+  const [themeMenu, setThemeMenu] = useState(false)
 
   const handleSearch = (event) => {
     event.preventDefault()
@@ -32,16 +33,14 @@ function Navbar() {
   }
 
   return (
-    <header className="h-16 border-b bg-white flex items-center px-4 gap-4 sticky top-0 z-50">
+    <header className="h-16 border-b border-gray-200 bg-white/95 dark:border-white/10 dark:bg-[#0f0f0f]/95 backdrop-blur flex items-center px-3 sm:px-5 gap-2 sm:gap-4 sticky top-0 z-50">
 
       {/* LEFT SIDE */}
       <div className="flex items-center gap-4 min-w-fit">
 
         {/* Menu */}
-        <button
-          className="p-2 rounded-full hover:bg-gray-100"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <button onClick={onMenuClick} aria-label="Open navigation menu" className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500">
+          <Menu size={22} />
         </button>
 
         {/* YouTube Logo */}
@@ -49,11 +48,11 @@ function Navbar() {
           onClick={() => navigate("/")}
           className="flex items-center gap-1"
         >
-          <div className="bg-red-600 text-white px-2 py-1 rounded-lg font-bold">
-            ▶
+          <div className="bg-red-600 text-white px-2 py-1 rounded-lg font-bold text-sm">
+            YT
           </div>
 
-          <span className="text-xl font-bold tracking-tight">
+          <span className="hidden sm:inline text-xl font-bold tracking-tight">
             YouTube
           </span>
         </button>
@@ -62,7 +61,7 @@ function Navbar() {
 
 
       {/* CENTER — SEARCH */}
-      <div className="flex-1 flex justify-center">
+      <div className="flex-1 flex justify-center min-w-0">
 
         <form
           onSubmit={handleSearch}
@@ -74,14 +73,15 @@ function Navbar() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search"
-            className="flex-1 h-10 border border-gray-300 rounded-l-full px-5 outline-none focus:border-blue-500"
+            className="flex-1 min-w-0 h-10 border border-gray-300 dark:border-white/20 dark:bg-white/5 rounded-l-full px-4 sm:px-5 outline-none focus:border-blue-500"
           />
 
           <button
             type="submit"
-            className="w-16 h-10 border border-l-0 border-gray-300 rounded-r-full bg-gray-50 flex items-center justify-center hover:bg-gray-100"
+            aria-label="Search"
+            className="w-12 sm:w-16 h-10 border border-l-0 border-gray-300 dark:border-white/20 rounded-r-full bg-gray-50 dark:bg-white/10 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/20"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <Search size={20} />
           </button>
 
         </form>
@@ -93,17 +93,14 @@ function Navbar() {
       <div className="flex items-center gap-2 min-w-fit">
 
         {/* Dark Mode */}
-        <button
-          onClick={toggleTheme}
-          className="p-2 rounded-full hover:bg-gray-100"
-          title={darkMode ? "Light mode" : "Dark mode"}
-        >
-          {darkMode ? (
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          )}
-        </button>
+        <div className="relative">
+          <button onClick={() => setThemeMenu((open) => !open)} aria-haspopup="menu" aria-expanded={themeMenu} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10" title="Theme settings">
+            {darkMode ? <Sun size={21} /> : <Moon size={21} />}
+          </button>
+          {themeMenu && <div role="menu" className="absolute right-0 top-12 w-36 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#202020] p-1 shadow-xl">
+            {["system", "light", "dark"].map((theme) => <button key={theme} role="menuitemradio" aria-checked={mode === theme} onClick={() => { setThemeMode(theme); setThemeMenu(false) }} className="w-full text-left px-3 py-2 rounded-lg text-sm capitalize hover:bg-gray-100 dark:hover:bg-white/10">{theme}{mode === theme ? "  •" : ""}</button>)}
+          </div>}
+        </div>
 
         {isAuthenticated ? (
           <>
@@ -128,8 +125,8 @@ function Navbar() {
               </button>
 
               {showMenu && (
-                <div className="absolute right-0 top-12 bg-white border rounded-xl shadow-lg w-56 py-2 z-50">
-                  <div className="px-4 py-3 border-b">
+                <div className="absolute right-0 top-12 bg-white dark:bg-[#202020] border border-gray-200 dark:border-white/10 rounded-xl shadow-lg w-56 py-2 z-50">
+                  <div className="px-4 py-3 border-b border-gray-200 dark:border-white/10">
                     <p className="font-semibold">{user?.username}</p>
                     <p className="text-sm text-gray-500">{user?.email}</p>
                   </div>
@@ -140,7 +137,7 @@ function Navbar() {
                         setShowMenu(false)
                         navigate(`/channel/${user.channelId._id || user.channelId}`)
                       }}
-                      className="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm"
+                      className="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-white/10 text-sm"
                     >
                       Your channel
                     </button>
@@ -151,7 +148,7 @@ function Navbar() {
                       setShowMenu(false)
                       navigate("/studio")
                     }}
-                    className="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm flex items-center gap-2"
+                    className="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-white/10 text-sm flex items-center gap-2"
                   >
                     <MonitorPlay size={16} className="text-gray-500" />
                     YouTube Studio
@@ -159,7 +156,7 @@ function Navbar() {
 
                   <button
                     onClick={handleLogout}
-                    className="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm text-red-600"
+                    className="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-white/10 text-sm text-red-600"
                   >
                     Sign out
                   </button>

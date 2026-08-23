@@ -3,24 +3,32 @@ import { createContext, useContext, useEffect, useState } from "react"
 const ThemeContext = createContext()
 
 export function ThemeProvider({ children }) {
-
-  const [darkMode, setDarkMode] = useState(false)
+  const [mode, setMode] = useState(() => localStorage.getItem("themeMode") || "system")
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia?.("(prefers-color-scheme: dark)").matches || false)
+  const darkMode = mode === "dark" || (mode === "system" && systemDark)
 
   useEffect(() => {
-    document.documentElement.classList.toggle(
-      "dark",
-      darkMode
-    )
-  }, [darkMode])
+    const media = window.matchMedia("(prefers-color-scheme: dark)")
+    const update = (event) => setSystemDark(event.matches)
+    media.addEventListener?.("change", update)
+    return () => media.removeEventListener?.("change", update)
+  }, [])
 
-  const toggleTheme = () => {
-    setDarkMode((current) => !current)
-  }
+  useEffect(() => {
+    localStorage.setItem("themeMode", mode)
+    document.documentElement.classList.toggle("dark", darkMode)
+    document.documentElement.style.colorScheme = darkMode ? "dark" : "light"
+  }, [darkMode, mode])
+
+  const setThemeMode = (nextMode) => setMode(nextMode)
+  const toggleTheme = () => setMode(darkMode ? "light" : "dark")
 
   return (
     <ThemeContext.Provider
       value={{
         darkMode,
+        mode,
+        setThemeMode,
         toggleTheme,
       }}
     >

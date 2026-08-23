@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { Bell } from "lucide-react"
+import { motion } from "framer-motion"
 
 import VideoGrid from "../components/VideoGrid"
 import { getChannel, getVideos, toggleSubscription, checkSubscription } from "../services/videoService"
@@ -148,16 +149,19 @@ function Channel() {
           )}
         </div>
 
-        <button
+        <motion.button
           onClick={handleSubscribe}
+          whileHover={{ scale: 1.04, boxShadow: "0 6px 18px rgba(0,0,0,.14)" }}
+          whileTap={{ scale: 0.95 }}
+          transition={{ type: "spring", stiffness: 300 }}
           className={`px-6 py-3 rounded-full font-semibold ${
             subscribed
-              ? "bg-gray-200 text-black hover:bg-gray-300"
-              : "bg-black text-white hover:bg-gray-800"
+              ? "bg-gray-200 text-black hover:bg-gray-300 dark:bg-white/15 dark:text-white dark:hover:bg-white/25"
+              : "bg-red-600 text-white hover:bg-red-700"
           }`}
         >
           {subscribed ? "Subscribed" : "Subscribe"}
-        </button>
+        </motion.button>
 
         <button className="p-3 bg-gray-100 rounded-full">
           <Bell size={20} />

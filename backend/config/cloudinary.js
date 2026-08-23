@@ -14,5 +14,15 @@ const FOLDERS = {
   BANNERS: 'youtube-sim/banners',
 };
 
+const uploadBuffer = (buffer, options = {}) => new Promise((resolve, reject) => {
+  const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
+    if (error) reject(error);
+    else resolve(result);
+  });
+
+  stream.end(buffer);
+});
+
 module.exports = cloudinary;
 module.exports.FOLDERS = FOLDERS;
+module.exports.uploadBuffer = uploadBuffer;
