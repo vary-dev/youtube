@@ -11,6 +11,7 @@ import {
 import { useAuth } from "../context/AuthContext"
 import { toggleVideoLike, getVideoLikeStatus, toggleSubscription, checkSubscription } from "../services/videoService"
 import { formatViews, formatSubscribers } from "../services/helpers"
+import { motion } from "framer-motion"
 
 function VideoInfo({ video }) {
   const navigate = useNavigate()
@@ -123,16 +124,20 @@ function VideoInfo({ video }) {
             </p>
           </div>
 
-          <button
+          <motion.button
             onClick={handleSubscribe}
-            className={`ml-2 px-5 py-2 rounded-full font-medium ${
+            whileHover={{ scale: 1.04, boxShadow: "0 6px 18px rgba(0,0,0,.14)" }}
+            whileTap={{ scale: 0.95 }}
+            animate={{ scale: [1, 1.04, 1] }}
+            transition={{ type: "spring", stiffness: 300, duration: 0.25 }}
+            className={`ml-2 px-5 py-2 rounded-full font-medium transition-colors ${
               subscribed
-                ? "bg-gray-200 text-black hover:bg-gray-300"
-                : "bg-black text-white hover:bg-gray-800"
+                ? "bg-gray-200 text-black hover:bg-gray-300 dark:bg-white/15 dark:text-white dark:hover:bg-white/25"
+                : "bg-red-600 text-white hover:bg-red-700"
             }`}
           >
             {subscribed ? "Subscribed" : "Subscribe"}
-          </button>
+          </motion.button>
 
         </div>
 

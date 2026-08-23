@@ -16,8 +16,7 @@ function Shorts() {
       setLoading(true)
 
       try {
-        // Fetch videos - in a full implementation you'd filter by "Shorts" category or duration
-        const data = await getVideos({ limit: 15, sort: "views" })
+        const data = await getVideos({ limit: 15, sort: "views", videoType: "short" })
         const mapped = (data.videos || []).map(mapVideo)
 
         if (!cancelled) {

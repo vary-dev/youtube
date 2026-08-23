@@ -13,7 +13,7 @@ const videoSchema = new mongoose.Schema({
   },
   thumbnail: {
     type: String,
-    required: true,
+    default: '',
   },
   videoUrl: {
     type: String,
@@ -23,6 +23,12 @@ const videoSchema = new mongoose.Schema({
     type: String,
     enum: ['youtube', 'cloudinary'],
     default: 'youtube',
+  },
+  videoType: {
+    type: String,
+    enum: ['video', 'short'],
+    default: 'video',
+    index: true,
   },
   channel: {
     type: mongoose.Schema.Types.ObjectId,

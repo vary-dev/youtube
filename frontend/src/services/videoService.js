@@ -7,6 +7,11 @@ export const getVideos = async (params = {}) => {
   return response.data
 }
 
+export const getCategories = async () => {
+  const response = await api.get("/videos/categories")
+  return response.data
+}
+
 export const getVideoById = async (id) => {
   const response = await api.get(`/videos/${id}`)
   return response.data

@@ -2,7 +2,7 @@ const User = require('../models/User');
 const Video = require('../models/Video');
 const Channel = require('../models/Channel');
 const cloudinary = require('../config/cloudinary');
-const { FOLDERS } = require('../config/cloudinary');
+const { FOLDERS, uploadBuffer } = require('../config/cloudinary');
 
 // @desc    Get user profile
 // @route   GET /api/users/:id
@@ -44,7 +44,7 @@ exports.uploadAvatar = async (req, res, next) => {
     const user = await User.findById(req.user.id);
 
     // Upload to Cloudinary
-    const result = await cloudinary.uploader.upload(req.file.buffer, {
+    const result = await uploadBuffer(req.file.buffer, {
       resource_type: 'image',
       folder: FOLDERS.AVATARS,
       public_id: `${user._id}_${Date.now()}`,

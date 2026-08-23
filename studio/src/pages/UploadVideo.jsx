@@ -11,6 +11,7 @@ const UploadVideo = () => {
   const [category, setCategory] = useState('General');
   const [tags, setTags] = useState('');
   const [sourceType, setSourceType] = useState('youtube');
+  const [videoType, setVideoType] = useState('video');
   const [videoUrl, setVideoUrl] = useState('');
   const [videoFile, setVideoFile] = useState(null);
   const [thumbnail, setThumbnail] = useState(null);
@@ -32,6 +33,7 @@ const UploadVideo = () => {
     formData.append('category', category);
     formData.append('tags', tags);
     formData.append('sourceType', sourceType);
+    formData.append('videoType', videoType);
     if (sourceType === 'youtube') {
       formData.append('videoUrl', videoUrl);
     } else if (sourceType === 'cloudinary' && videoFile) {
@@ -100,6 +102,19 @@ const UploadVideo = () => {
             placeholder="e.g. tutorial, coding, react"
             className="w-full px-4 py-2 bg-yt-gray border border-yt-light/20 rounded focus:outline-none focus:ring-2 focus:ring-yt-red"
           />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-yt-light mb-1">Content Type</label>
+          <div className="flex space-x-4">
+            <label className="flex items-center space-x-2">
+              <input type="radio" value="video" checked={videoType === 'video'} onChange={(e) => setVideoType(e.target.value)} />
+              <span>Video</span>
+            </label>
+            <label className="flex items-center space-x-2">
+              <input type="radio" value="short" checked={videoType === 'short'} onChange={(e) => setVideoType(e.target.value)} />
+              <span>Short</span>
+            </label>
+          </div>
         </div>
         <div>
           <label className="block text-sm font-medium text-yt-light mb-1">Source Type</label>

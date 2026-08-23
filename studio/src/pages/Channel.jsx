@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { getChannel, updateChannel, uploadBanner } from '../api/channels';
+import { uploadAvatar } from '../api/users';
 import { useNavigate } from 'react-router-dom';
 
 const Channel = () => {
@@ -9,12 +10,16 @@ const Channel = () => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [bannerFile, setBannerFile] = useState(null);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (user?.channelId) {
-      getChannel(user.channelId)
+      const channelId = typeof user.channelId === 'object' ? user.channelId._id : user.channelId;
+      setAvatarPreview(user.avatar || '');
+      getChannel(channelId)
         .then((res) => {
           setChannel(res.data);
           setName(res.data.name);
@@ -28,10 +33,15 @@ const Channel = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await updateChannel(user.channelId, { name, description });
+      const channelId = typeof user.channelId === 'object' ? user.channelId._id : user.channelId;
+      await updateChannel(channelId, { name, description });
       // Upload banner if selected
       if (bannerFile) {
-        await uploadBanner(user.channelId, bannerFile);
+        await uploadBanner(channelId, bannerFile);
+      }
+      if (avatarFile) {
+        const response = await uploadAvatar(avatarFile);
+        setAvatarPreview(response.data.avatar);
       }
       alert('Channel updated successfully');
       navigate('/dashboard');
@@ -66,6 +76,32 @@ const Channel = () => {
             rows={4}
             className="w-full px-4 py-2 bg-yt-gray border border-yt-light/20 rounded focus:outline-none focus:ring-2 focus:ring-yt-red"
           />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-yt-light mb-1">Channel Profile Photo</label>
+          <div className="flex items-center gap-4">
+            <div className="w-20 h-20 rounded-full overflow-hidden bg-yt-gray border border-yt-light/20 flex-shrink-0">
+              {avatarPreview ? (
+                <img src={avatarPreview} alt="Channel profile" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-2xl font-bold text-yt-light">
+                  {name.charAt(0).toUpperCase()}
+                </div>
+              )}
+            </div>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files[0];
+                if (file) {
+                  setAvatarFile(file);
+                  setAvatarPreview(URL.createObjectURL(file));
+                }
+              }}
+              className="w-full text-sm text-yt-light file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-yt-red file:text-white hover:file:bg-red-700"
+            />
+          </div>
         </div>
         <div>
           <label className="block text-sm font-medium text-yt-light mb-1">Banner Image</label>
