@@ -6,7 +6,7 @@ function VideoCard({ video }) {
     <article className="cursor-pointer group">
       {/* Thumbnail */}
       <Link to={`/watch/${video.id}`}>
-        <div className="relative aspect-video rounded-xl overflow-hidden bg-gray-200">
+        <div className="relative aspect-video rounded-xl overflow-hidden bg-gray-200 dark:bg-white/10">
           <img
             src={video.thumbnail}
             alt={video.title}
@@ -31,24 +31,24 @@ function VideoCard({ video }) {
 
         {/* Text */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-base leading-5 line-clamp-2">
+          <h3 className="font-semibold text-base leading-5 line-clamp-2 text-gray-950 dark:text-gray-100">
             {video.title}
           </h3>
 
           <Link
             to={`/channel/${video.channelId || "1"}`}
-            className="text-sm text-gray-600 mt-1 hover:text-black hover:underline"
+            className="text-sm text-gray-600 dark:text-gray-400 mt-1 hover:text-black dark:hover:text-white hover:underline"
           >
             {video.channel}
           </Link>
 
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
             {video.views} views • {video.uploaded}
           </p>
         </div>
 
         {/* More button */}
-        <button className="self-start p-1 rounded-full hover:bg-gray-100">
+        <button className="self-start p-1 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 text-gray-950 dark:text-gray-100">
           <MoreVertical size={20} />
         </button>
       </div>

@@ -4,12 +4,20 @@ import {
   ThumbsUp,
   ThumbsDown,
   Share2,
+  Bookmark,
   Download,
   MoreHorizontal,
 } from "lucide-react"
 
 import { useAuth } from "../context/AuthContext"
-import { toggleVideoLike, getVideoLikeStatus, toggleSubscription, checkSubscription } from "../services/videoService"
+import {
+  toggleVideoLike,
+  getVideoLikeStatus,
+  toggleSubscription,
+  checkSubscription,
+  toggleWatchLater,
+  getWatchLaterStatus,
+} from "../services/videoService"
 import { formatViews, formatSubscribers } from "../services/helpers"
 import { motion } from "framer-motion"
 
@@ -21,8 +29,9 @@ function VideoInfo({ video }) {
   const [likesCount, setLikesCount] = useState(video.likesCount || 0)
   const [subscribed, setSubscribed] = useState(false)
   const [subscribersCount, setSubscribersCount] = useState(video.channelSubscribers || 0)
+  const [saved, setSaved] = useState(false)
 
-  // Fetch like and subscription status on mount
+  // Fetch like, subscription, and Watch later status on mount
   useEffect(() => {
     if (!isAuthenticated) return
 
@@ -31,6 +40,13 @@ function VideoInfo({ video }) {
         const likeData = await getVideoLikeStatus(video.id)
         setLiked(likeData.liked)
         setLikesCount(likeData.likesCount)
+      } catch {
+        // Not critical
+      }
+
+      try {
+        const watchLaterData = await getWatchLaterStatus(video.id)
+        setSaved(watchLaterData.saved)
       } catch {
         // Not critical
       }
@@ -89,16 +105,30 @@ function VideoInfo({ video }) {
     navigator.clipboard.writeText(window.location.href)
   }
 
+  const handleSaveWatchLater = async () => {
+    if (!isAuthenticated) {
+      navigate("/login")
+      return
+    }
+
+    try {
+      const result = await toggleWatchLater(video.id)
+      setSaved(result.saved)
+    } catch (err) {
+      console.error("Watch later failed:", err)
+    }
+  }
+
   return (
     <div className="mt-4">
 
       {/* Title */}
-      <h1 className="text-xl md:text-2xl font-bold">
+      <h1 className="text-xl md:text-2xl font-bold text-gray-950 dark:text-gray-100">
         {video.title}
       </h1>
 
       {/* Views */}
-      <p className="text-sm text-gray-600 mt-2">
+      <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
         {video.views} views • {video.uploaded}
       </p>
 
@@ -115,11 +145,11 @@ function VideoInfo({ video }) {
           />
 
           <div>
-            <p className="font-semibold">
+            <p className="font-semibold text-gray-950 dark:text-gray-100">
               {video.channel}
             </p>
 
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {formatSubscribers(subscribersCount)}
             </p>
           </div>
@@ -147,31 +177,45 @@ function VideoInfo({ video }) {
           <button
             onClick={handleLike}
             className={`flex items-center gap-2 px-4 py-2 rounded-full ${
-              liked ? "bg-blue-100 text-blue-600" : "bg-gray-100 hover:bg-gray-200"
+              liked
+                ? "bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400"
+                : "bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 dark:text-gray-100"
             }`}
           >
             <ThumbsUp size={19} fill={liked ? "currentColor" : "none"} />
             <span>{formatViews(likesCount)}</span>
           </button>
 
-          <button className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
+          <button className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 dark:text-gray-100">
             <ThumbsDown size={19} />
           </button>
 
           <button
             onClick={handleShare}
-            className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full hover:bg-gray-200"
+            className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 dark:text-gray-100"
           >
             <Share2 size={19} />
             <span>Share</span>
           </button>
 
-          <button className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full hover:bg-gray-200">
+          <button
+            onClick={handleSaveWatchLater}
+            className={`flex items-center gap-2 px-4 py-2 rounded-full ${
+              saved
+                ? "bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400"
+                : "bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 dark:text-gray-100"
+            }`}
+          >
+            <Bookmark size={19} fill={saved ? "currentColor" : "none"} />
+            <span>{saved ? "Saved" : "Save"}</span>
+          </button>
+
+          <button className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 dark:text-gray-100">
             <Download size={19} />
             <span>Download</span>
           </button>
 
-          <button className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
+          <button className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 dark:text-gray-100">
             <MoreHorizontal size={20} />
           </button>
 
@@ -180,13 +224,13 @@ function VideoInfo({ video }) {
       </div>
 
       {/* Description */}
-      <div className="mt-5 bg-gray-100 rounded-xl p-4">
+      <div className="mt-5 bg-gray-100 dark:bg-white/5 rounded-xl p-4">
 
-        <p className="font-semibold mb-2">
+        <p className="font-semibold mb-2 text-gray-950 dark:text-gray-100">
           Description
         </p>
 
-        <p className="text-sm leading-6 whitespace-pre-wrap">
+        <p className="text-sm leading-6 whitespace-pre-wrap text-gray-800 dark:text-gray-300">
           {video.description || "No description available."}
         </p>
 

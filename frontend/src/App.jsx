@@ -9,6 +9,8 @@ import Watch from "./pages/Watch";
 import Channel from "./pages/Channel";
 import Subscriptions from "./pages/Subscriptions";
 import History from "./pages/History";
+import WatchLater from "./pages/WatchLater";
+import LikedVideos from "./pages/LikedVideos";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Shorts from "./pages/Shorts";
@@ -42,6 +44,8 @@ function App() {
           <Route path="/subscriptions" element={<Subscriptions />} />
 
           <Route path="/history" element={<History />} />
+          <Route path="/watch-later" element={<WatchLater />} />
+          <Route path="/liked-videos" element={<LikedVideos />} />
           <Route path="/shorts" element={<Shorts />} />
         </Route>
 

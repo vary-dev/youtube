@@ -112,7 +112,7 @@ function Comments({ videoId }) {
   return (
     <section className="mt-8">
 
-      <h2 className="text-xl font-bold mb-6">
+      <h2 className="text-xl font-bold mb-6 text-gray-950 dark:text-gray-100">
         Comments
       </h2>
 
@@ -126,7 +126,7 @@ function Comments({ videoId }) {
             className="w-10 h-10 rounded-full shrink-0 object-cover"
           />
         ) : (
-          <div className="w-10 h-10 rounded-full bg-gray-300 shrink-0" />
+          <div className="w-10 h-10 rounded-full bg-gray-300 dark:bg-white/15 shrink-0" />
         )}
 
         <div className="flex-1">
@@ -137,7 +137,7 @@ function Comments({ videoId }) {
             onChange={(e) => setNewComment(e.target.value)}
             placeholder={isAuthenticated ? "Add a comment..." : "Sign in to comment"}
             disabled={!isAuthenticated}
-            className="w-full border-b border-gray-300 outline-none py-2 focus:border-black disabled:bg-transparent disabled:text-gray-400"
+            className="w-full border-b border-gray-300 dark:border-white/15 outline-none py-2 bg-transparent text-gray-950 dark:text-gray-100 focus:border-black dark:focus:border-white disabled:bg-transparent disabled:text-gray-400 dark:disabled:text-gray-500"
           />
 
           {newComment.trim() && (
@@ -145,7 +145,7 @@ function Comments({ videoId }) {
               <button
                 type="button"
                 onClick={() => setNewComment("")}
-                className="px-4 py-2 text-sm font-medium rounded-full hover:bg-gray-100"
+                className="px-4 py-2 text-sm font-medium rounded-full hover:bg-gray-100 dark:hover:bg-white/10 dark:text-gray-100"
               >
                 Cancel
               </button>
@@ -166,10 +166,10 @@ function Comments({ videoId }) {
       {/* Comments list */}
       {loading ? (
         <div className="flex justify-center py-6">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-gray-100" />
         </div>
       ) : comments.length === 0 ? (
-        <p className="text-gray-500 text-center py-6">No comments yet. Be the first!</p>
+        <p className="text-gray-500 dark:text-gray-400 text-center py-6">No comments yet. Be the first!</p>
       ) : (
         <div className="space-y-7">
 
@@ -188,18 +188,18 @@ function Comments({ videoId }) {
 
               <div className="flex-1">
 
-                <p className="font-semibold text-sm">
+                <p className="font-semibold text-sm text-gray-950 dark:text-gray-100">
                   {comment.user?.username || "Anonymous"}
-                  <span className="font-normal text-gray-500 ml-2 text-xs">
+                  <span className="font-normal text-gray-500 dark:text-gray-400 ml-2 text-xs">
                     {formatTimeAgo(comment.createdAt)}
                   </span>
                 </p>
 
-                <p className="mt-1 text-sm leading-6">
+                <p className="mt-1 text-sm leading-6 text-gray-800 dark:text-gray-300">
                   {comment.content}
                 </p>
 
-                <div className="flex items-center gap-3 mt-2">
+                <div className="flex items-center gap-3 mt-2 text-gray-700 dark:text-gray-300">
 
                   <button
                     onClick={() => handleLikeComment(comment._id)}
@@ -223,7 +223,7 @@ function Comments({ videoId }) {
                 {comment.replyCount > 0 || (replies[comment._id] && replies[comment._id].length > 0) ? (
                   <button
                     onClick={() => handleShowReplies(comment._id)}
-                    className="text-blue-600 text-sm font-medium mt-2 hover:underline"
+                    className="text-blue-600 dark:text-blue-400 text-sm font-medium mt-2 hover:underline"
                   >
                     {expandedReplies[comment._id]
                       ? "Hide replies"
@@ -233,7 +233,7 @@ function Comments({ videoId }) {
 
                 {/* Replies */}
                 {expandedReplies[comment._id] && replies[comment._id] && (
-                  <div className="mt-3 space-y-4 pl-2 border-l-2 border-gray-200">
+                  <div className="mt-3 space-y-4 pl-2 border-l-2 border-gray-200 dark:border-white/10">
                     {replies[comment._id].map((reply) => (
                       <div key={reply._id} className="flex gap-3">
                         <img
@@ -243,14 +243,14 @@ function Comments({ videoId }) {
                         />
 
                         <div>
-                          <p className="font-semibold text-sm">
+                          <p className="font-semibold text-sm text-gray-950 dark:text-gray-100">
                             {reply.user?.username || "Anonymous"}
-                            <span className="font-normal text-gray-500 ml-2 text-xs">
+                            <span className="font-normal text-gray-500 dark:text-gray-400 ml-2 text-xs">
                               {formatTimeAgo(reply.createdAt)}
                             </span>
                           </p>
 
-                          <p className="mt-1 text-sm leading-5">
+                          <p className="mt-1 text-sm leading-5 text-gray-800 dark:text-gray-300">
                             {reply.content}
                           </p>
                         </div>

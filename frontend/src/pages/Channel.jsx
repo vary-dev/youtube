@@ -99,20 +99,20 @@ function Channel() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-900" />
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-900 dark:border-gray-100" />
       </div>
     )
   }
 
   if (!channel) {
-    return <h1 className="text-2xl font-bold">Channel not found</h1>
+    return <h1 className="text-2xl font-bold text-gray-950 dark:text-gray-100">Channel not found</h1>
   }
 
   return (
     <div className="max-w-7xl mx-auto">
 
       {/* Banner */}
-      <div className="h-48 md:h-64 rounded-xl overflow-hidden bg-gray-200">
+      <div className="h-48 md:h-64 rounded-xl overflow-hidden bg-gray-200 dark:bg-white/10">
         {channel.banner ? (
           <img
             src={channel.banner}
@@ -134,16 +134,16 @@ function Channel() {
         />
 
         <div className="flex-1">
-          <h1 className="text-2xl md:text-3xl font-bold">
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-950 dark:text-gray-100">
             {channel.name}
           </h1>
 
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             @{channel.name.toLowerCase().replace(/\s/g, "")} • {formatSubscribers(subscribersCount)}
           </p>
 
           {channel.description && (
-            <p className="text-sm text-gray-600 mt-2">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
               {channel.description}
             </p>
           )}
@@ -163,42 +163,42 @@ function Channel() {
           {subscribed ? "Subscribed" : "Subscribe"}
         </motion.button>
 
-        <button className="p-3 bg-gray-100 rounded-full">
+        <button className="p-3 bg-gray-100 dark:bg-white/10 dark:text-gray-100 rounded-full">
           <Bell size={20} />
         </button>
 
       </div>
 
       {/* Tabs */}
-      <div className="border-b flex gap-8 mb-6">
+      <div className="border-b border-gray-200 dark:border-white/10 flex gap-8 mb-6">
 
-        <button className="py-4 border-b-2 border-black font-semibold">
+        <button className="py-4 border-b-2 border-black dark:border-white font-semibold text-gray-950 dark:text-gray-100">
           Home
         </button>
 
-        <button className="py-4 text-gray-600">
+        <button className="py-4 text-gray-600 dark:text-gray-400">
           Videos
         </button>
 
-        <button className="py-4 text-gray-600">
+        <button className="py-4 text-gray-600 dark:text-gray-400">
           Shorts
         </button>
 
-        <button className="py-4 text-gray-600">
+        <button className="py-4 text-gray-600 dark:text-gray-400">
           Playlists
         </button>
 
       </div>
 
       {/* Videos */}
-      <h2 className="text-xl font-bold mb-5">
+      <h2 className="text-xl font-bold mb-5 text-gray-950 dark:text-gray-100">
         Videos
       </h2>
 
       {videos.length > 0 ? (
         <VideoGrid videos={videos} />
       ) : (
-        <p className="text-gray-500">
+        <p className="text-gray-500 dark:text-gray-400">
           This channel has no videos yet.
         </p>
       )}
