@@ -62,8 +62,8 @@ function Subscriptions() {
   if (!isAuthenticated) {
     return (
       <div className="text-center py-20">
-        <h1 className="text-2xl font-bold mb-4">Subscriptions</h1>
-        <p className="text-gray-500 mb-6">Sign in to see your subscriptions</p>
+        <h1 className="text-2xl font-bold mb-4 text-gray-950 dark:text-gray-100">Subscriptions</h1>
+        <p className="text-gray-500 dark:text-gray-400 mb-6">Sign in to see your subscriptions</p>
         <button
           onClick={() => navigate("/login")}
           className="bg-red-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-red-700"
@@ -81,13 +81,13 @@ function Subscriptions() {
   return (
     <div>
 
-      <h1 className="text-2xl font-bold mb-6">
+      <h1 className="text-2xl font-bold mb-6 text-gray-950 dark:text-gray-100">
         Subscriptions
       </h1>
 
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-900" />
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-900 dark:border-gray-100" />
         </div>
       ) : (
         <>
@@ -97,8 +97,8 @@ function Subscriptions() {
               onClick={() => setSelectedChannel("All")}
               className={`px-5 py-2 rounded-full whitespace-nowrap ${
                 selectedChannel === "All"
-                  ? "bg-black text-white"
-                  : "bg-gray-100 hover:bg-gray-200"
+                  ? "bg-black text-white dark:bg-white dark:text-black"
+                  : "bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 dark:text-gray-100"
               }`}
             >
               All
@@ -110,8 +110,8 @@ function Subscriptions() {
                 onClick={() => setSelectedChannel(sub.channel?.name)}
                 className={`px-5 py-2 rounded-full whitespace-nowrap ${
                   selectedChannel === sub.channel?.name
-                    ? "bg-black text-white"
-                    : "bg-gray-100 hover:bg-gray-200"
+                    ? "bg-black text-white dark:bg-white dark:text-black"
+                    : "bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 dark:text-gray-100"
                 }`}
               >
                 {sub.channel?.name}
@@ -123,14 +123,14 @@ function Subscriptions() {
             <VideoGrid videos={displayVideos} />
           ) : subscriptions.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-gray-500 text-lg">No subscriptions yet</p>
-              <p className="text-gray-400 text-sm mt-2">
+              <p className="text-gray-500 dark:text-gray-400 text-lg">No subscriptions yet</p>
+              <p className="text-gray-400 dark:text-gray-500 text-sm mt-2">
                 Subscribe to channels to see their videos here
               </p>
             </div>
           ) : (
             <div className="text-center py-20">
-              <p className="text-gray-500">No videos from this channel yet</p>
+              <p className="text-gray-500 dark:text-gray-400">No videos from this channel yet</p>
             </div>
           )}
         </>

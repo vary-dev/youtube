@@ -15,7 +15,7 @@ exports.toggleVideoLike = async (req, res, next) => {
     const existing = await Like.findOne({ user: userId, target: videoId, targetType: 'Video' });
 
     if (existing) {
-      await existing.remove();
+      await existing.deleteOne();
       video.likesCount = Math.max(0, video.likesCount - 1);
       await video.save();
       // Emit
@@ -49,7 +49,7 @@ exports.toggleCommentLike = async (req, res, next) => {
     const existing = await Like.findOne({ user: userId, target: commentId, targetType: 'Comment' });
 
     if (existing) {
-      await existing.remove();
+      await existing.deleteOne();
       comment.likesCount = Math.max(0, comment.likesCount - 1);
       await comment.save();
       return res.json({ message: 'Unliked', likesCount: comment.likesCount, liked: false });
@@ -78,6 +78,31 @@ exports.getVideoLikeStatus = async (req, res, next) => {
     const liked = await Like.exists({ user: userId, target: videoId, targetType: 'Video' });
 
     res.json({ likesCount: video.likesCount, liked: !!liked });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Get all videos the current user has liked
+// @route   GET /api/likes/videos
+exports.getLikedVideos = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+
+    const likes = await Like.find({ user: userId, targetType: 'Video' })
+      .sort({ createdAt: -1 })
+      .populate({
+        path: 'target',
+        populate: [
+          { path: 'channel', select: 'name owner subscribersCount' },
+          { path: 'uploader', select: 'username avatar' },
+        ],
+      });
+
+    // Drop any likes whose video was deleted, and unwrap to plain video docs
+    const videos = likes.map((like) => like.target).filter(Boolean);
+
+    res.json({ videos, total: videos.length });
   } catch (err) {
     next(err);
   }

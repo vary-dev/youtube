@@ -57,6 +57,7 @@ app.use('/api/channels', require('./routes/channelRoutes'));
 app.use('/api/videos', require('./routes/videoRoutes'));
 app.use('/api/comments', require('./routes/commentRoutes'));
 app.use('/api/likes', require('./routes/likeRoutes'));
+app.use('/api/watch-later', require('./routes/watchLaterRoutes'));
 app.use('/api/subscriptions', require('./routes/subscriptionRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 

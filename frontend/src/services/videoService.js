@@ -79,6 +79,28 @@ export const getVideoLikeStatus = async (videoId) => {
   return response.data
 }
 
+export const getLikedVideos = async () => {
+  const response = await api.get("/likes/videos")
+  return response.data
+}
+
+// ── Watch later ─────────────────────────────────────────
+
+export const toggleWatchLater = async (videoId) => {
+  const response = await api.post(`/watch-later/${videoId}`)
+  return response.data
+}
+
+export const getWatchLaterStatus = async (videoId) => {
+  const response = await api.get(`/watch-later/${videoId}/status`)
+  return response.data
+}
+
+export const getWatchLaterVideos = async () => {
+  const response = await api.get("/watch-later")
+  return response.data
+}
+
 // ── Subscriptions ───────────────────────────────────────
 
 export const toggleSubscription = async (channelId) => {
