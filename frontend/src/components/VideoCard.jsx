@@ -1,11 +1,12 @@
 import { MoreVertical } from "lucide-react";
 import { Link } from "react-router-dom";
+import { getWatchPath } from "../services/helpers";
 
 function VideoCard({ video }) {
   return (
     <article className="cursor-pointer group">
       {/* Thumbnail */}
-      <Link to={`/watch/${video.id}`}>
+      <Link to={getWatchPath(video)}>
         <div className="relative aspect-video rounded-xl overflow-hidden bg-gray-200 dark:bg-white/10">
           <img
             src={video.thumbnail}

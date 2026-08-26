@@ -59,6 +59,33 @@ export const formatSubscribers = (count) => {
   return `${formatViews(count)} subscribers`
 }
 
+// Turn a video title into a URL-friendly slug: "My First Video!" → "my-first-video"
+export const slugify = (title) => {
+  return String(title || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-") // non-alphanumeric runs → single hyphen
+    .replace(/^-+|-+$/g, "") // trim leading/trailing hyphens
+    .slice(0, 60) // keep URLs reasonable
+    .replace(/-+$/g, "") // trim a hyphen left dangling by the slice
+}
+
+// Build the /watch path for a video, title included, YouTube-style: /watch/some-title-<id>
+export const getWatchPath = (video) => {
+  const id = video?.id || video?._id
+  const slug = slugify(video?.title)
+  return slug ? `/watch/${slug}-${id}` : `/watch/${id}`
+}
+
+// A Mongo ObjectId is always exactly 24 hex characters. Given a route param
+// that may be a bare id ("64f1...") or a slug+id ("my-video-64f1..."), pull
+// the real id back out so it can be used in API calls.
+export const extractVideoId = (param) => {
+  if (!param) return param
+  const match = String(param).match(/[a-f0-9]{24}$/i)
+  return match ? match[0] : param
+}
+
 // Map backend video object to frontend-friendly shape
 export const mapVideo = (video) => {
   if (!video) return null
