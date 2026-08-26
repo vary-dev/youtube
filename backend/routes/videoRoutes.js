@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { protect } = require('../middleware/auth');
+const { protect, optionalAuth } = require('../middleware/auth');
 const { uploadVideoWithThumbnail } = require('../middleware/upload');
 const {
   uploadVideo,
@@ -25,7 +25,7 @@ router.get('/search', searchVideos);
 router.get('/categories', getCategories);
 
 router.route('/:id')
-  .get(getVideoById)
+  .get(optionalAuth, getVideoById)
   .put(protect, updateVideo)
   .delete(protect, deleteVideo);
 

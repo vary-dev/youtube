@@ -6,11 +6,13 @@ import VideoInfo from "../components/VideoInfo"
 import Comments from "../components/Comments"
 import VideoCard from "../components/VideoCard"
 import { getVideoById, getVideos } from "../services/videoService"
-import { mapVideo } from "../services/helpers"
+import { mapVideo, extractVideoId } from "../services/helpers"
 import { joinVideo, leaveVideo, getSocket } from "../services/socket"
 
 function Watch() {
-  const { id } = useParams()
+  const { id: rawParam } = useParams()
+  // URL looks like /watch/some-video-title-<mongoId> — pull the real id back out
+  const id = extractVideoId(rawParam)
 
   const [video, setVideo] = useState(null)
   const [recommended, setRecommended] = useState([])

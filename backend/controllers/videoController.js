@@ -1,6 +1,8 @@
+const crypto = require('crypto');
 const Video = require('../models/Video');
 const Channel = require('../models/Channel');
 const User = require('../models/User');
+const View = require('../models/View');
 const cloudinary = require('../config/cloudinary');
 const { FOLDERS, uploadBuffer } = require('../config/cloudinary');
 const { default: mongoose } = require('mongoose');
@@ -152,9 +154,30 @@ exports.getVideoById = async (req, res, next) => {
       return res.status(404).json({ message: 'Video not found' });
     }
 
-    // Increment views (ignore duplicate views from same user? We'll handle via separate view tracking)
-    video.viewsCount += 1;
-    await video.save();
+    // Only count one view per viewer per video.
+    // Logged-in users are deduped by their user id; anonymous viewers are
+    // deduped by a hash of their IP + user agent (best effort, not perfect,
+    // but stops the same person refreshing the page from inflating the count).
+    try {
+      const viewRecord = req.user
+        ? { video: video._id, user: req.user.id }
+        : {
+            video: video._id,
+            anonId: crypto
+              .createHash('sha256')
+              .update(`${req.ip}:${req.headers['user-agent'] || ''}`)
+              .digest('hex'),
+          };
+
+      await View.create(viewRecord);
+      // Only reached if the View doc was new (didn't violate the unique index)
+      video.viewsCount += 1;
+      await video.save();
+    } catch (err) {
+      // Duplicate key error (code 11000) just means this viewer already
+      // watched this video before — don't increment, don't fail the request.
+      if (err.code !== 11000) throw err;
+    }
 
     res.json(video);
   } catch (err) {

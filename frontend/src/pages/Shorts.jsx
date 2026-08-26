@@ -3,7 +3,7 @@ import { Play } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { getVideos } from "../services/videoService"
-import { mapVideo } from "../services/helpers"
+import { mapVideo, getWatchPath } from "../services/helpers"
 
 function Shorts() {
   const [shorts, setShorts] = useState([])
@@ -57,7 +57,7 @@ function Shorts() {
           {shorts.map((short) => (
 
             <Link
-              to={`/watch/${short.id}`}
+              to={getWatchPath(short)}
               key={short.id}
               className="relative aspect-[9/16] rounded-xl overflow-hidden cursor-pointer group"
             >
